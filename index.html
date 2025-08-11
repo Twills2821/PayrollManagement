@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service-Based Employee Payroll System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .control-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-section h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .week-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .week-selector label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .week-selector input {
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            min-height: 44px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+            color: white;
+            min-height: 44px;
+            font-size: 16px;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            padding: 12px 16px;
+            min-width: 50px;
+        }
+
+        .nav-btn:hover {
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.3);
+        }
+
+        .add-week-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+
+        .add-week-btn:hover {
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+        }
+
+        .export-btn:hover {
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .clear-btn:hover {
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .manage-btn {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .manage-btn:hover {
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            font-size: 12px;
+            padding: 4px 8px;
+            min-height: 32px;
+        }
+
+        .delete-btn:hover {
+            box-shadow: 0 3px 10px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Tab styling for Service vs Fixed Pay */
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .summary-section {
+            padding: 20px;
+            background: #f8f9fa;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .summary-card h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #27ae60;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 20px;
+            max-height: 70vh;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #payrollTable {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border: 2px solid #34495e;
+            font-family: 'Calibri', sans-serif;
+            font-size: 12px;
+            min-width: 1000px;
+        }
+
+        #payrollTable th {
+            background: #34495e;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #2c3e50;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 12px;
+        }
+
+        #payrollTable td {
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .employee-name {
+            text-align: left !important;
+            font-weight: 600;
+            padding-left: 12px !important;
+            position: relative;
+        }
+
+        .position {
+            text-align: left !important;
+            font-style: italic;
+            padding-left: 12px !important;
+        }
+
+        /* Notes column styling */
+        .notes-input {
+            width: 120px;
+            padding: 4px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 11px;
+            background: white;
+            cursor: pointer;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+
+        .notes-input:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        /* Notes modal styling */
+        .notes-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+
+        .notes-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 90%;
+            width: 600px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .notes-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f2f6;
+        }
+
+        .notes-modal-title {
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .notes-modal-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            resize: vertical;
+            background: #fafafa;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .notes-character-count {
+            text-align: right;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .notes-modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .notes-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .notes-btn-cancel {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .notes-btn-cancel:hover {
+            background: #7f8c8d;
+            transform: translateY(-1px);
+        }
+
+        .notes-btn-save {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .notes-btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .notes-preview {
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        /* Service-specific column styling */
+        .cca-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
+        }
+
+        .pcp-header {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%) !important;
+        }
+
+        .updated-pcp-header {
+            background: linear-gradient(135deg, #58d68d 0%, #52c41a 100%) !important;
+        }
+
+        .notes-header {
+            background: linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%) !important;
+        }
+
+        .manual-header {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%) !important;
+        }
+
+        .service-input {
+            width: 60px;
+            padding: 6px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+            background: white;
+            min-height: 36px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .service-input:focus {
+            outline: none;
+            border-color: #3498db;
+            background: #f0f8ff;
+            transform: scale(1.05);
+        }
+
+        .manual-input {
+            width: 80px;
+            padding: 6px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+            background: white;
+            min-height: 36px;
+        }
+
+        .manual-input:focus {
+            outline: none;
+            border-color: #f39c12;
+            background: #fef9e7;
+        }
+
+        /* Fixed pay input styling */
+        .fixed-input {
+            width: 100px;
+            padding: 6px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+            background: white;
+            min-height: 36px;
+        }
+
+        .fixed-input:focus {
+            outline: none;
+            border-color: #9b59b6;
+            background: #f8f5ff;
+        }
+
+        .total-cell {
+            font-weight: 600;
+            color: #27ae60;
+            background: #f0f8ff !important;
+            font-size: 14px;
+        }
+
+        /* Excel-style color coding for employee rows */
+        .owner-row {
+            background-color: #fff2cc !important;
+        }
+
+        .leadership-row {
+            background-color: #cfe2f3 !important;
+        }
+
+        .licensed-row {
+            background-color: #d9ead3 !important;
+        }
+
+        .qualified-row {
+            background-color: #fce5cd !important;
+        }
+
+        .dual-role-row {
+            background-color: #f3e5f5 !important;
+        }
+
+        .coordinators-row {
+            background-color: #ead1dc !important;
+        }
+
+        .peer-support-row {
+            background-color: #fff2cc !important;
+        }
+
+        .employee-controls {
+            display: none;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+
+        .employee-row:hover .employee-controls {
+            display: block;
+        }
+
+        .legend {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .legend h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .legend-section {
+            margin-bottom: 20px;
+        }
+
+        .legend-section h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #333;
+            border-radius: 3px;
+        }
+
+        .service-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .service-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: white;
+            font-size: 14px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 90%;
+            width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            min-height: 44px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        @media (max-width: 1024px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+            
+            .week-controls {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .week-selector {
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            
+            .week-selector input {
+                width: 200px;
+            }
+            
+            .summary-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .table-container {
+                padding: 10px;
+                max-height: 60vh;
+            }
+            
+            .service-input {
+                width: 50px;
+                font-size: 12px;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .export-controls {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Service-Based Payroll Tracking System</h1>
+            <p>Smart Service Tracking • Work Week: Monday-Saturday • Payroll Processing: Sundays</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-section">
+                <h4>📅 Week Selection</h4>
+                <div class="week-controls">
+                    <div class="week-selector">
+                        <label for="weekDate">Select Week (Monday):</label>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button class="btn nav-btn" onclick="changeWeek(-7)">←</button>
+                            <input type="date" id="weekDate" onchange="loadWeekData()">
+                            <button class="btn nav-btn" onclick="changeWeek(7)">→</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h4>💰 Payment Method</h4>
+                <div class="tab-container">
+                    <button class="tab-btn active" id="serviceTab" onclick="switchTab('service')">Service Tracking</button>
+                    <button class="tab-btn" id="fixedTab" onclick="switchTab('fixed')">Fixed Pay</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h4>👥 Employee Management</h4>
+                <div class="week-controls">
+                    <button class="btn manage-btn" onclick="showAddEmployeeModal()">Add Employee</button>
+                    <button class="btn manage-btn" onclick="toggleEmployeeControls()">Edit/Delete Mode</button>
+                    <button class="btn clear-btn" onclick="resetEmployeeData()">Reset Employee Data</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h4>📊 Export Options</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="export-controls">
+                    <button class="btn export-btn" onclick="exportToExcel()">Export to Excel</button>
+                    <button class="btn export-btn" onclick="copyToClipboard()">Copy for Numbers</button>
+                    <button class="btn export-btn" onclick="showPrintView()">Print/Save as PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-card">
+                <h4>Total Employees</h4>
+                <div class="summary-value" id="totalEmployees">22</div>
+            </div>
+            <div class="summary-card">
+                <h4>Current Week Total</h4>
+                <div class="summary-value" id="weekTotal">$0.00</div>
+            </div>
+            <div class="summary-card">
+                <h4>Payment Method</h4>
+                <div class="summary-value" id="paymentMethod">Service-Based</div>
+            </div>
+            <div class="summary-card">
+                <h4>Week Services</h4>
+                <div class="summary-value" id="weekServices">0</div>
+            </div>
+            <div class="summary-card">
+                <h4>Selected Week</h4>
+                <div class="summary-value" id="selectedWeekDisplay">--</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="payrollTable">
+                <thead>
+                    <tr>
+                        <th style="width: 200px;">Employee Name</th>
+                        <th style="width: 220px;">Position</th>
+                        <th style="width: 120px;">Weekly Notes</th>
+                        <th class="cca-header" style="width: 80px;">CCAs<br/>($100)</th>
+                        <th class="pcp-header" style="width: 80px;">PCPs<br/>($100)</th>
+                        <th class="updated-pcp-header" style="width: 80px;">Upd PCPs<br/>($50)</th>
+                        <th class="notes-header" style="width: 80px;">Notes<br/>($50)</th>
+                        <th class="manual-header" style="width: 100px;">Manual<br/>($)</th>
+                        <th style="width: 100px;">Week Total</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                    <!-- Employee rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="legend">
+            <h3>System Guide</h3>
+            
+            <div class="legend-section">
+                <h4>🎨 Department Color Coding</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #fff2cc;"></div>
+                        <span>Owner/Administrator</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #cfe2f3;"></div>
+                        <span>Leadership Team (Salary)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #d9ead3;"></div>
+                        <span>LCAS (CCA Only)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #fce5cd;"></div>
+                        <span>QP (PCP Only)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #f3e5f5;"></div>
+                        <span>Dual Role QP (CCA + PCP + Notes)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ead1dc;"></div>
+                        <span>Coordinators (Manual Entry)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #fff2cc;"></div>
+                        <span>Peer Support (Notes Only)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="legend-section">
+                <h4>💰 Service Rates & Payment Methods</h4>
+                <div class="service-legend">
+                    <div class="service-legend-item" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">
+                        CCA = $100
+                    </div>
+                    <div class="service-legend-item" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);">
+                        PCP = $100
+                    </div>
+                    <div class="service-legend-item" style="background: linear-gradient(135deg, #58d68d 0%, #52c41a 100%);">
+                        Updated PCP = $50
+                    </div>
+                    <div class="service-legend-item" style="background: linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%);">
+                        Client Note = $50
+                    </div>
+                    <div class="service-legend-item" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+                        Manual Entry
+                    </div>
+                </div>
+                <p style="margin-top: 10px; font-style: italic; color: #666;">
+                    💡 <strong>Navigation:</strong> Use ← → arrows or date picker to move between weeks. Each week saves independently like your billing system!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Modal -->
+    <div id="notesModal" class="notes-modal">
+        <div class="notes-modal-content">
+            <div class="notes-modal-header">
+                <div>
+                    <div class="notes-modal-title" id="notesModalTitle">Weekly Notes</div>
+                    <div class="notes-modal-subtitle" id="notesModalSubtitle">Week of [Date] - [Employee]</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <textarea 
+                    id="notesTextarea" 
+                    class="notes-textarea" 
+                    placeholder="Enter detailed weekly notes here...
+
+Examples:
+• On vacation Monday-Wednesday
+• Worked from home Thursday due to appointment
+• Completed extra training session
+• Handled emergency client situation
+• Available for overtime next week"
+                    maxlength="1000"
+                    oninput="updateCharacterCount()"
+                ></textarea>
+                <div class="notes-character-count">
+                    <span id="characterCount">0</span>/1000 characters
+                </div>
+            </div>
+            <div class="notes-modal-buttons">
+                <button class="notes-btn notes-btn-cancel" onclick="closeNotesModal()">Cancel</button>
+                <button class="notes-btn notes-btn-save" onclick="saveNotes()">Save Notes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Employee</h3>
+            <div class="form-group">
+                <label for="employeeName">Employee Name:</label>
+                <input type="text" id="employeeName" placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+                <label for="employeePosition">Position:</label>
+                <input type="text" id="employeePosition" placeholder="Enter job title">
+            </div>
+            <div class="form-group">
+                <label for="employeeCategory">Role Type:</label>
+                <select id="employeeCategory">
+                    <option value="peer-support">Certified Peer Support Specialist (Notes Only)</option>
+                    <option value="coordinators">Coordinator/Specialist (Manual Entry)</option>
+                    <option value="qualified">QP (PCP Only)</option>
+                    <option value="dual-role">Dual Role QP (CCA + PCP + Notes)</option>
+                    <option value="licensed">LCAS (CCA Only)</option>
+                    <option value="leadership">Leadership Team (Salary)</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn clear-btn" onclick="closeAddEmployeeModal()">Cancel</button>
+                <button class="btn add-week-btn" onclick="addNewEmployee()">Add Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Employee Modal -->
+    <div id="editEmployeeModal" class="modal">
+        <div class="modal-content">
+            <h3>Edit Employee</h3>
+            <div class="form-group">
+                <label for="editEmployeeName">Employee Name:</label>
+                <input type="text" id="editEmployeeName">
+            </div>
+            <div class="form-group">
+                <label for="editEmployeePosition">Position:</label>
+                <input type="text" id="editEmployeePosition">
+            </div>
+            <div class="form-group">
+                <label for="editEmployeeCategory">Role Type:</label>
+                <select id="editEmployeeCategory">
+                    <option value="peer-support">Certified Peer Support Specialist (Notes Only)</option>
+                    <option value="coordinators">Coordinator/Specialist (Manual Entry)</option>
+                    <option value="qualified">QP (PCP Only)</option>
+                    <option value="dual-role">Dual Role QP (CCA + PCP + Notes)</option>
+                    <option value="licensed">LCAS (CCA Only)</option>
+                    <option value="leadership">Leadership Team (Salary)</option>
+                    <option value="owner">Owner/Administrator</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn clear-btn" onclick="closeEditEmployeeModal()">Cancel</button>
+                <button class="btn add-week-btn" onclick="saveEmployeeEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Employee data with service-based roles
+        let employees = [
+            { name: "Thaddeus Williams", position: "Owner/Administrator", category: "owner" },
+            { name: "Emily Burnette", position: "Human Resource Director", category: "leadership" },
+            { name: "Holly Jones", position: "Clinical Director", category: "leadership" },
+            { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
+            { name: "Alycia Flynn", position: "LCAS", category: "licensed" },
+            { name: "Rashawn Kent", position: "LCAS", category: "licensed" },
+            { name: "Charlene Powell", position: "LCAS", category: "licensed" },
+            { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+            { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+            { name: "Bernice Motley", position: "Qualified Professional", category: "qualified" },
+            { name: "Brandon Jones", position: "Client Care Coordinator", category: "coordinators" },
+            { name: "Sherry Williams", position: "Outreach Coordinator", category: "coordinators" },
+            { name: "Rae Harris", position: "Community Resources Specialist", category: "coordinators" },
+            { name: "Gianna Johnson", position: "Referral Specialist", category: "coordinators" },
+            { name: "Kamila Woodruff", position: "Billing Specialist/Note Reviewer", category: "coordinators" },
+            { name: "Betty Wilkins", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Deshonda Simmons", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Taylor McClean", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "David Logans", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Manaji Keel", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Cory Darden", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" }
+        ];
+
+        // Data storage - structured like billing system
+        let weeklyPayrollData = {}; // Format: { "2024-08-05": { employeeName: { service: value } } }
+        let weeklyNotesData = {};   // Format: { "2024-08-05": { employeeName: "note text" } }
+        let weeklyFixedPayData = {}; // Format: { "2024-08-05": { employeeName: amount } }
+        let currentPaymentMode = 'service'; // 'service' or 'fixed'
+        let currentWeek = '';
+        let editMode = false;
+        let editingEmployeeIndex = -1;
+
+        let currentNotesEmployee = '';
+
+        // Service rates
+        const SERVICE_RATES = {
+            cca: 100,
+            pcp: 100,
+            updatedPcp: 50,
+            notes: 50
+        };
+
+        // Auto-save and auto-load functions
+        function saveData() {
+            const dataToSave = {
+                employees: employees,
+                weeklyPayrollData: weeklyPayrollData,
+                weeklyNotesData: weeklyNotesData,
+                weeklyFixedPayData: weeklyFixedPayData,
+                currentPaymentMode: currentPaymentMode
+            };
+            localStorage.setItem('lifeAbundantly_payrollSystem', JSON.stringify(dataToSave));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('lifeAbundantly_payrollSystem');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.employees) employees = parsed.employees;
+                    if (parsed.weeklyPayrollData) weeklyPayrollData = parsed.weeklyPayrollData;
+                    if (parsed.weeklyNotesData) weeklyNotesData = parsed.weeklyNotesData;
+                    if (parsed.weeklyFixedPayData) weeklyFixedPayData = parsed.weeklyFixedPayData;
+                    if (parsed.currentPaymentMode) {
+                        currentPaymentMode = parsed.currentPaymentMode;
+                        switchTab(currentPaymentMode);
+                    }
+                    console.log('Data loaded successfully');
+                } catch (error) {
+                    console.log('Error loading data:', error);
+                }
+            }
+        }
+
+        // Reset function for correcting employee data
+        function resetEmployeeData() {
+            localStorage.removeItem('lifeAbundantly_payrollSystem');
+            
+            employees = [
+                { name: "Thaddeus Williams", position: "Owner/Administrator", category: "owner" },
+                { name: "Emily Burnette", position: "Human Resource Director", category: "leadership" },
+                { name: "Holly Jones", position: "Clinical Director", category: "leadership" },
+                { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
+                { name: "Alycia Flynn", position: "LCAS", category: "licensed" },
+                { name: "Rashawn Kent", position: "LCAS", category: "licensed" },
+                { name: "Charlene Powell", position: "LCAS", category: "licensed" },
+                { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+                { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+                { name: "Bernice Motley", position: "Qualified Professional", category: "qualified" },
+                { name: "Brandon Jones", position: "Client Care Coordinator", category: "coordinators" },
+                { name: "Sherry Williams", position: "Outreach Coordinator", category: "coordinators" },
+                { name: "Rae Harris", position: "Community Resources Specialist", category: "coordinators" },
+                { name: "Gianna Johnson", position: "Referral Specialist", category: "coordinators" },
+                { name: "Kamila Woodruff", position: "Billing Specialist/Note Reviewer", category: "coordinators" },
+                { name: "Betty Wilkins", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Deshonda Simmons", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Taylor McClean", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "David Logans", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Manaji Keel", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Cory Darden", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" }
+            ];
+            
+            weeklyPayrollData = {};
+            weeklyNotesData = {};
+            weeklyFixedPayData = {};
+            currentPaymentMode = 'service';
+            
+            switchTab('service');
+            loadWeekData();
+            saveData();
+            
+            showAlert('✅ Employee data reset successfully!\n\nThaddeus Williams is now correctly set as Owner/Administrator.');
+        }
+
+        // Week navigation functions (like billing system)
+        function changeWeek(days) {
+            const currentDate = new Date(currentWeek);
+            currentDate.setDate(currentDate.getDate() + days);
+            currentWeek = currentDate.toISOString().split('T')[0];
+            document.getElementById('weekDate').valueAsDate = currentDate;
+            loadWeekData();
+        }
+
+        function loadWeekData() {
+            currentWeek = document.getElementById('weekDate').value;
+            if (!currentWeek) return;
+            
+            updateTable();
+            updateSummary();
+            document.getElementById('selectedWeekDisplay').textContent = new Date(currentWeek).toLocaleDateString();
+        }
+
+        // Tab switching function
+        function switchTab(mode) {
+            currentPaymentMode = mode;
+            
+            document.getElementById('serviceTab').classList.toggle('active', mode === 'service');
+            document.getElementById('fixedTab').classList.toggle('active', mode === 'fixed');
+            
+            updateTableHeaders();
+            updateTable();
+            updateSummary();
+            saveData();
+        }
+
+        function updateTableHeaders() {
+            const headerRow = document.querySelector('#payrollTable thead tr');
+            
+            // Remove service/fixed columns (keep first 3: name, position, notes, and last: total)
+            while (headerRow.children.length > 4) {
+                headerRow.removeChild(headerRow.children[headerRow.children.length - 2]);
+            }
+            
+            if (currentPaymentMode === 'service') {
+                // Add service headers
+                const serviceHeaders = [
+                    { text: 'CCAs<br/>($100)', class: 'cca-header' },
+                    { text: 'PCPs<br/>($100)', class: 'pcp-header' },
+                    { text: 'Upd PCPs<br/>($50)', class: 'updated-pcp-header' },
+                    { text: 'Notes<br/>($50)', class: 'notes-header' },
+                    { text: 'Manual<br/>($)', class: 'manual-header' }
+                ];
+                
+                serviceHeaders.forEach(header => {
+                    const th = document.createElement('th');
+                    th.innerHTML = header.text;
+                    th.className = header.class;
+                    th.style.width = '80px';
+                    headerRow.insertBefore(th, headerRow.lastElementChild);
+                });
+            } else {
+                // Add fixed pay header
+                const th = document.createElement('th');
+                th.innerHTML = 'Fixed Amount<br/>($)';
+                th.style.background = 'linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%)';
+                th.style.width = '120px';
+                headerRow.insertBefore(th, headerRow.lastElementChild);
+            }
+        }
+
+        function getCategoryClass(category) {
+            const categoryMap = {
+                'owner': 'owner-row',
+                'leadership': 'leadership-row',
+                'licensed': 'licensed-row',
+                'qualified': 'qualified-row',
+                'dual-role': 'dual-role-row',
+                'coordinators': 'coordinators-row',
+                'peer-support': 'peer-support-row'
+            };
+            return categoryMap[category] || '';
+        }
+
+        function getServiceColumns(category) {
+            switch(category) {
+                case 'owner':
+                case 'leadership':
+                case 'coordinators':
+                    return ['manual'];
+                case 'licensed':
+                    return ['cca'];
+                case 'qualified':
+                    return ['pcp', 'updatedPcp'];
+                case 'dual-role':
+                    return ['cca', 'pcp', 'updatedPcp', 'notes'];
+                case 'peer-support':
+                    return ['notes'];
+                default:
+                    return ['manual'];
+            }
+        }
+
+        function calculateEmployeeTotal(employeeName) {
+            if (!currentWeek) return 0;
+
+            if (currentPaymentMode === 'fixed') {
+                return weeklyFixedPayData[currentWeek] && weeklyFixedPayData[currentWeek][employeeName] ? 
+                       weeklyFixedPayData[currentWeek][employeeName] : 0;
+            }
+
+            if (!weeklyPayrollData[currentWeek] || !weeklyPayrollData[currentWeek][employeeName]) {
+                return 0;
+            }
+
+            const weekData = weeklyPayrollData[currentWeek][employeeName];
+            let total = 0;
+
+            total += (weekData.cca || 0) * SERVICE_RATES.cca;
+            total += (weekData.pcp || 0) * SERVICE_RATES.pcp;
+            total += (weekData.updatedPcp || 0) * SERVICE_RATES.updatedPcp;
+            total += (weekData.notes || 0) * SERVICE_RATES.notes;
+            total += (weekData.manual || 0);
+
+            return total;
+        }
+
+        function updateService(employeeName, service, value) {
+            if (!currentWeek) return;
+
+            if (!weeklyPayrollData[currentWeek]) {
+                weeklyPayrollData[currentWeek] = {};
+            }
+            if (!weeklyPayrollData[currentWeek][employeeName]) {
+                weeklyPayrollData[currentWeek][employeeName] = {};
+            }
+
+            const numValue = service === 'manual' ? (parseFloat(value) || 0) : (parseInt(value) || 0);
+            weeklyPayrollData[currentWeek][employeeName][service] = numValue;
+
+            updateEmployeeTotal(employeeName);
+            updateSummary();
+            saveData();
+        }
+
+        function updateWeeklyNote(employeeName, note) {
+            if (!currentWeek) return;
+
+            if (!weeklyNotesData[currentWeek]) {
+                weeklyNotesData[currentWeek] = {};
+            }
+            weeklyNotesData[currentWeek][employeeName] = note;
+            saveData();
+        }
+
+        function updateFixedPay(employeeName, amount) {
+            if (!currentWeek) return;
+
+            if (!weeklyFixedPayData[currentWeek]) {
+                weeklyFixedPayData[currentWeek] = {};
+            }
+            weeklyFixedPayData[currentWeek][employeeName] = parseFloat(amount) || 0;
+
+            updateEmployeeTotal(employeeName);
+            updateSummary();
+            saveData();
+        }
+
+        function getWeeklyNote(employeeName) {
+            if (!currentWeek) return '';
+            return weeklyNotesData[currentWeek] && weeklyNotesData[currentWeek][employeeName] ? 
+                   weeklyNotesData[currentWeek][employeeName] : '';
+        }
+
+        function getNotesPreview(employeeName) {
+            const fullNote = getWeeklyNote(employeeName);
+            if (!fullNote) return '';
+            return fullNote.length > 25 ? fullNote.substring(0, 25) + '...' : fullNote;
+        }
+
+        // Notes modal functions
+        function openNotesModal(employeeName) {
+            currentNotesEmployee = employeeName;
+            const currentNote = getWeeklyNote(employeeName);
+            
+            document.getElementById('notesModalTitle').textContent = `Weekly Notes - ${employeeName}`;
+            document.getElementById('notesModalSubtitle').textContent = `Week of ${new Date(currentWeek).toLocaleDateString()}`;
+            document.getElementById('notesTextarea').value = currentNote;
+            document.getElementById('notesModal').style.display = 'flex';
+            
+            updateCharacterCount();
+            
+            // Focus on textarea after modal opens
+            setTimeout(() => {
+                document.getElementById('notesTextarea').focus();
+            }, 100);
+        }
+
+        function closeNotesModal() {
+            document.getElementById('notesModal').style.display = 'none';
+            currentNotesEmployee = '';
+        }
+
+        function saveNotes() {
+            const noteText = document.getElementById('notesTextarea').value;
+            updateWeeklyNote(currentNotesEmployee, noteText);
+            
+            // Update the preview in the table
+            const previewField = document.querySelector(`input[data-employee="${currentNotesEmployee}"]`);
+            if (previewField) {
+                previewField.value = getNotesPreview(currentNotesEmployee);
+                if (noteText) {
+                    previewField.style.fontStyle = 'normal';
+                    previewField.style.color = '#2c3e50';
+                } else {
+                    previewField.style.fontStyle = 'italic';
+                    previewField.style.color = '#7f8c8d';
+                }
+            }
+            
+            closeNotesModal();
+            showAlert('✅ Notes saved successfully!');
+        }
+
+        function updateCharacterCount() {
+            const textarea = document.getElementById('notesTextarea');
+            const count = textarea.value.length;
+            const countDisplay = document.getElementById('characterCount');
+            countDisplay.textContent = count;
+            
+            // Change color based on usage
+            if (count > 900) {
+                countDisplay.style.color = '#e74c3c';
+            } else if (count > 700) {
+                countDisplay.style.color = '#f39c12';
+            } else {
+                countDisplay.style.color = '#7f8c8d';
+            }
+        }
+
+        function getServiceValue(employeeName, service) {
+            if (!currentWeek) return '';
+            return weeklyPayrollData[currentWeek] && 
+                   weeklyPayrollData[currentWeek][employeeName] && 
+                   weeklyPayrollData[currentWeek][employeeName][service] ? 
+                   weeklyPayrollData[currentWeek][employeeName][service] : '';
+        }
+
+        function getFixedPayValue(employeeName) {
+            if (!currentWeek) return '';
+            return weeklyFixedPayData[currentWeek] && weeklyFixedPayData[currentWeek][employeeName] ? 
+                   weeklyFixedPayData[currentWeek][employeeName] : '';
+        }
+
+        function updateEmployeeTotal(employeeName) {
+            const total = calculateEmployeeTotal(employeeName);
+            const totalCell = document.getElementById(`total-${employeeName.replace(/\s+/g, '')}`);
+            if (totalCell) {
+                totalCell.textContent = `$${total.toFixed(2)}`;
+            }
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = '';
+
+            employees.forEach((employee, index) => {
+                const row = document.createElement('tr');
+                row.className = getCategoryClass(employee.category) + ' employee-row';
+                
+                // Base columns: name, position, notes
+                row.innerHTML = `
+                    <td class="employee-name">${employee.name}
+                        <div class="employee-controls">
+                            <button class="btn delete-btn" onclick="editEmployee(${index})" title="Edit">✏️</button>
+                            <button class="btn delete-btn" onclick="deleteEmployee(${index})" title="Delete">🗑️</button>
+                        </div>
+                    </td>
+                    <td class="position">${employee.position}</td>
+                    <td style="text-align: center;">
+                        <input type="text" class="notes-input" 
+                               placeholder="Click for notes..." 
+                               value="${getNotesPreview(employee.name)}"
+                               data-employee="${employee.name}"
+                               onclick="openNotesModal('${employee.name}')"
+                               readonly
+                               style="${getWeeklyNote(employee.name) ? 'font-style: normal; color: #2c3e50;' : 'font-style: italic; color: #7f8c8d;'}">
+                    </td>
+                `;
+                
+                if (currentPaymentMode === 'service') {
+                    // Add service columns
+                    const serviceColumns = getServiceColumns(employee.category);
+                    const allServices = ['cca', 'pcp', 'updatedPcp', 'notes', 'manual'];
+                    
+                    allServices.forEach(service => {
+                        const cell = document.createElement('td');
+                        
+                        if (serviceColumns.includes(service)) {
+                            const value = getServiceValue(employee.name, service);
+                            if (service === 'manual') {
+                                cell.innerHTML = `<input type="number" class="manual-input" placeholder="0.00" step="0.01" value="${value}"
+                                    onchange="updateService('${employee.name}', '${service}', this.value)"
+                                    ontouchstart="this.focus()">`;
+                            } else {
+                                cell.innerHTML = `<input type="number" class="service-input" placeholder="0" min="0" value="${value}"
+                                    onchange="updateService('${employee.name}', '${service}', this.value)"
+                                    ontouchstart="this.focus()">`;
+                            }
+                        } else {
+                            cell.innerHTML = '';
+                            cell.style.backgroundColor = '#f8f9fa';
+                        }
+                        row.appendChild(cell);
+                    });
+                } else {
+                    // Add fixed pay column
+                    const cell = document.createElement('td');
+                    const value = getFixedPayValue(employee.name);
+                    cell.innerHTML = `<input type="number" class="fixed-input" placeholder="0.00" step="0.01" value="${value}"
+                        onchange="updateFixedPay('${employee.name}', this.value)"
+                        ontouchstart="this.focus()">`;
+                    row.appendChild(cell);
+                }
+
+                // Add total column
+                const totalCell = document.createElement('td');
+                const total = calculateEmployeeTotal(employee.name);
+                totalCell.className = 'total-cell';
+                totalCell.textContent = `$${total.toFixed(2)}`;
+                totalCell.id = `total-${employee.name.replace(/\s+/g, '')}`;
+                row.appendChild(totalCell);
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateSummary() {
+            if (!currentWeek) return;
+
+            let weekTotal = 0;
+            let weekServices = 0;
+
+            employees.forEach(emp => {
+                weekTotal += calculateEmployeeTotal(emp.name);
+                
+                if (currentPaymentMode === 'service' && weeklyPayrollData[currentWeek] && weeklyPayrollData[currentWeek][emp.name]) {
+                    const weekData = weeklyPayrollData[currentWeek][emp.name];
+                    weekServices += (weekData.cca || 0) + (weekData.pcp || 0) + 
+                                   (weekData.updatedPcp || 0) + (weekData.notes || 0);
+                }
+            });
+
+            document.getElementById('weekTotal').textContent = `$${weekTotal.toFixed(2)}`;
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('weekServices').textContent = weekServices;
+            document.getElementById('paymentMethod').textContent = currentPaymentMode === 'service' ? 'Service-Based' : 'Fixed Amount';
+        }
+
+        // Employee Management Functions
+        function showAddEmployeeModal() {
+            document.getElementById('employeeName').value = '';
+            document.getElementById('employeePosition').value = '';
+            document.getElementById('employeeCategory').value = 'peer-support';
+            document.getElementById('addEmployeeModal').style.display = 'flex';
+        }
+
+        function closeAddEmployeeModal() {
+            document.getElementById('addEmployeeModal').style.display = 'none';
+        }
+
+        function addNewEmployee() {
+            const name = document.getElementById('employeeName').value.trim();
+            const position = document.getElementById('employeePosition').value.trim();
+            const category = document.getElementById('employeeCategory').value;
+
+            if (!name || !position) {
+                showAlert('Please fill in both name and position!');
+                return;
+            }
+
+            if (employees.find(emp => emp.name.toLowerCase() === name.toLowerCase())) {
+                showAlert('An employee with this name already exists!');
+                return;
+            }
+
+            const newEmployee = { name, position, category };
+            employees.push(newEmployee);
+
+            updateTable();
+            closeAddEmployeeModal();
+            saveData();
+            showAlert(`✅ ${name} added successfully!`);
+        }
+
+        function editEmployee(index) {
+            if (index === 0) {
+                showAlert('Cannot edit the Owner/Administrator account!');
+                return;
+            }
+
+            editingEmployeeIndex = index;
+            const employee = employees[index];
+            
+            document.getElementById('editEmployeeName').value = employee.name;
+            document.getElementById('editEmployeePosition').value = employee.position;
+            document.getElementById('editEmployeeCategory').value = employee.category;
+            document.getElementById('editEmployeeModal').style.display = 'flex';
+        }
+
+        function closeEditEmployeeModal() {
+            document.getElementById('editEmployeeModal').style.display = 'none';
+            editingEmployeeIndex = -1;
+        }
+
+        function saveEmployeeEdit() {
+            if (editingEmployeeIndex === -1) return;
+
+            const newName = document.getElementById('editEmployeeName').value.trim();
+            const newPosition = document.getElementById('editEmployeePosition').value.trim();
+            const newCategory = document.getElementById('editEmployeeCategory').value;
+
+            if (!newName || !newPosition) {
+                showAlert('Please fill in both name and position!');
+                return;
+            }
+
+            const oldEmployee = employees[editingEmployeeIndex];
+            const oldName = oldEmployee.name;
+
+            if (newName !== oldName && employees.find(emp => emp.name.toLowerCase() === newName.toLowerCase())) {
+                showAlert('An employee with this name already exists!');
+                return;
+            }
+
+            employees[editingEmployeeIndex] = { name: newName, position: newPosition, category: newCategory };
+
+            if (oldName !== newName) {
+                // Update all week data with new name
+                Object.keys(weeklyPayrollData).forEach(week => {
+                    if (weeklyPayrollData[week][oldName]) {
+                        weeklyPayrollData[week][newName] = weeklyPayrollData[week][oldName];
+                        delete weeklyPayrollData[week][oldName];
+                    }
+                });
+                Object.keys(weeklyNotesData).forEach(week => {
+                    if (weeklyNotesData[week][oldName]) {
+                        weeklyNotesData[week][newName] = weeklyNotesData[week][oldName];
+                        delete weeklyNotesData[week][oldName];
+                    }
+                });
+                Object.keys(weeklyFixedPayData).forEach(week => {
+                    if (weeklyFixedPayData[week][oldName]) {
+                        weeklyFixedPayData[week][newName] = weeklyFixedPayData[week][oldName];
+                        delete weeklyFixedPayData[week][oldName];
+                    }
+                });
+            }
+
+            updateTable();
+            closeEditEmployeeModal();
+            saveData();
+            showAlert(`✅ ${newName} updated successfully!`);
+        }
+
+        function deleteEmployee(index) {
+            if (index === 0) {
+                showAlert('Cannot delete the Owner/Administrator account!');
+                return;
+            }
+
+            const employee = employees[index];
+            
+            if (confirm(`Are you sure you want to delete ${employee.name}?\n\nThis will remove all their payroll data permanently!`)) {
+                employees.splice(index, 1);
+                
+                // Remove from all week data
+                Object.keys(weeklyPayrollData).forEach(week => {
+                    if (weeklyPayrollData[week][employee.name]) {
+                        delete weeklyPayrollData[week][employee.name];
+                    }
+                });
+                Object.keys(weeklyNotesData).forEach(week => {
+                    if (weeklyNotesData[week][employee.name]) {
+                        delete weeklyNotesData[week][employee.name];
+                    }
+                });
+                Object.keys(weeklyFixedPayData).forEach(week => {
+                    if (weeklyFixedPayData[week][employee.name]) {
+                        delete weeklyFixedPayData[week][employee.name];
+                    }
+                });
+                
+                updateTable();
+                saveData();
+                showAlert(`✅ ${employee.name} deleted successfully!`);
+            }
+        }
+
+        function toggleEmployeeControls() {
+            editMode = !editMode;
+            const controls = document.querySelectorAll('.employee-controls');
+            
+            if (editMode) {
+                controls.forEach(control => {
+                    control.style.display = 'block';
+                });
+                showAlert('🔧 Edit mode enabled!\n\nHover over employee names to see edit/delete buttons.');
+            } else {
+                controls.forEach(control => {
+                    control.style.display = 'none';
+                });
+                showAlert('✅ Edit mode disabled!');
+            }
+        }
+
+        // Export Functions
+        function copyToClipboard() {
+            if (!currentWeek) {
+                showAlert('Please select a week first!');
+                return;
+            }
+
+            let data = `Employee Name\tPosition\tWeekly Notes`;
+            
+            if (currentPaymentMode === 'service') {
+                data += `\tCCAs\tPCPs\tUpd PCPs\tNotes\tManual\tWeek Total\n`;
+            } else {
+                data += `\tFixed Amount\tWeek Total\n`;
+            }
+
+            employees.forEach(emp => {
+                const note = getWeeklyNote(emp.name);
+                data += `${emp.name}\t${emp.position}\t${note}`;
+                
+                if (currentPaymentMode === 'service') {
+                    const weekData = weeklyPayrollData[currentWeek] && weeklyPayrollData[currentWeek][emp.name] ? 
+                                    weeklyPayrollData[currentWeek][emp.name] : {};
+                    data += `\t${weekData.cca || 0}\t${weekData.pcp || 0}\t${weekData.updatedPcp || 0}\t${weekData.notes || 0}\t${weekData.manual || 0}`;
+                } else {
+                    const fixedAmount = weeklyFixedPayData[currentWeek] && weeklyFixedPayData[currentWeek][emp.name] ? 
+                                      weeklyFixedPayData[currentWeek][emp.name] : 0;
+                    data += `\t${fixedAmount}`;
+                }
+                
+                const total = calculateEmployeeTotal(emp.name);
+                data += `\t${total}\n`;
+            });
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(data).then(() => {
+                    showAlert(`✅ Week of ${new Date(currentWeek).toLocaleDateString()} payroll data copied!\n\n📱 Ready to paste into Numbers or Excel.`);
+                }).catch(() => {
+                    fallbackCopy(data);
+                });
+            } else {
+                fallbackCopy(data);
+            }
+        }
+
+        function fallbackCopy(data) {
+            const textArea = document.createElement('textarea');
+            textArea.value = data;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showAlert(`✅ Week of ${new Date(currentWeek).toLocaleDateString()} payroll data copied!\n\n📱 Ready to paste into Numbers or Excel.`);
+            } catch (err) {
+                showAlert('❌ Copy failed. Try selecting and copying manually.');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showAlert(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                padding: 30px;
+                border-radius: 15px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                z-index: 10000;
+                max-width: 90%;
+                text-align: center;
+                font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 16px;
+                line-height: 1.5;
+            `;
+            
+            const messageP = document.createElement('p');
+            messageP.textContent = message;
+            messageP.style.marginBottom = '20px';
+            
+            const okBtn = document.createElement('button');
+            okBtn.textContent = 'OK';
+            okBtn.style.cssText = `
+                background: #007AFF;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 16px;
+                cursor: pointer;
+                min-height: 44px;
+            `;
+            
+            okBtn.onclick = () => {
+                document.body.removeChild(alertDiv);
+            };
+            
+            alertDiv.appendChild(messageP);
+            alertDiv.appendChild(okBtn);
+            document.body.appendChild(alertDiv);
+        }
+
+        function exportToExcel() {
+            showAlert('Excel export coming soon! Use "Copy for Numbers" for now.');
+        }
+
+        function showPrintView() {
+            showAlert('Print view coming soon! Use "Copy for Numbers" for now.');
+        }
+
+        // Get the current Monday as default
+        function getCurrentMonday() {
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const daysToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(today);
+            monday.setDate(today.getDate() + daysToMonday);
+            return monday;
+        }
+
+        // Initialize the system
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Set current Monday as default
+            const monday = getCurrentMonday();
+            currentWeek = monday.toISOString().split('T')[0];
+            document.getElementById('weekDate').valueAsDate = monday;
+            
+            updateTableHeaders();
+            loadWeekData();
+            
+            console.log('Enhanced week-based payroll system initialized with', employees.length, 'employees');
+        });
+
+        if (document.readyState === 'loading') {
+            // DOM is still loading
+        } else {
+            // DOM is already loaded
+            loadData();
+            
+            const monday = getCurrentMonday();
+            currentWeek = monday.toISOString().split('T')[0];
+            document.getElementById('weekDate').valueAsDate = monday;
+            
+            updateTableHeaders();
+            loadWeekData();
+            
+            console.log('Enhanced week-based payroll system initialized (backup) with', employees.length, 'employees');
+        }
+    </script>
+</body>
+</html>
