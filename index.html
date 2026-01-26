@@ -163,6 +163,22 @@
             box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
         }
 
+        .backup-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+
+        .backup-btn:hover {
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .restore-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .restore-btn:hover {
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
         .delete-btn {
             background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
             font-size: 12px;
@@ -758,6 +774,15 @@
             </div>
             
             <div class="control-section">
+                <h4>💾 Backup & Restore</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="export-controls">
+                    <button class="btn backup-btn" onclick="backupAllData()">📥 Backup All Data</button>
+                    <button class="btn restore-btn" onclick="document.getElementById('restoreFileInput').click()">📤 Restore Data</button>
+                    <input type="file" id="restoreFileInput" accept=".json" style="display: none;" onchange="restoreAllData(event)">
+                </div>
+            </div>
+            
+            <div class="control-section">
                 <h4>📊 Export Options</h4>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="export-controls">
                     <button class="btn export-btn" onclick="exportToExcel()">Export to Excel</button>
@@ -770,7 +795,7 @@
         <div class="summary-section">
             <div class="summary-card">
                 <h4>Total Employees</h4>
-                <div class="summary-value" id="totalEmployees">22</div>
+                <div class="summary-value" id="totalEmployees">36</div>
             </div>
             <div class="summary-card">
                 <h4>Current Week Total</h4>
@@ -839,7 +864,7 @@
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #ead1dc;"></div>
-                        <span>Coordinators (Manual Entry)</span>
+                        <span>CADC & Coordinators (Manual Entry)</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #fff2cc;"></div>
@@ -868,7 +893,8 @@
                     </div>
                 </div>
                 <p style="margin-top: 10px; font-style: italic; color: #666;">
-                    💡 <strong>Navigation:</strong> Use ← → arrows or date picker to move between weeks. Each week saves independently like your billing system!
+                    💡 <strong>Navigation:</strong> Use ← → arrows or date picker to move between weeks. Each week saves independently like your billing system!<br/>
+                    💾 <strong>Backup:</strong> Use "Backup All Data" to save everything before switching devices. Restore it on your new iPad!
                 </p>
             </div>
         </div>
@@ -974,28 +1000,57 @@ Examples:
     <script>
         // Employee data with service-based roles
         let employees = [
+            // Owner/Administrator
             { name: "Thaddeus Williams", position: "Owner/Administrator", category: "owner" },
+            
+            // Leadership Team
             { name: "Emily Burnette", position: "Human Resource Director", category: "leadership" },
             { name: "Holly Jones", position: "Clinical Director", category: "leadership" },
-            { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
+            { name: "Indiya Horton", position: "Nurse Practitioner", category: "leadership" },
+            
+            // LCAS (Licensed Clinical Addiction Specialists)
             { name: "Alycia Flynn", position: "LCAS", category: "licensed" },
             { name: "Rashawn Kent", position: "LCAS", category: "licensed" },
-            { name: "Charlene Powell", position: "LCAS", category: "licensed" },
+            { name: "Lentora Duncan", position: "LCAS", category: "licensed" },
+            { name: "Pamela Clarke", position: "LCAS", category: "licensed" },
+            { name: "Sarinia Bishop", position: "LCAS", category: "licensed" },
+            { name: "Joy Chiles", position: "LCAS/Outpatient Therapist", category: "licensed" },
+            
+            // Dual Role Qualified Professionals
             { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
             { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+            
+            // Qualified Professionals
             { name: "Bernice Motley", position: "Qualified Professional", category: "qualified" },
-            { name: "Brandon Jones", position: "Client Care Coordinator", category: "coordinators" },
-            { name: "Sherry Williams", position: "Outreach Coordinator", category: "coordinators" },
+            { name: "Quintin Armstrong", position: "Qualified Professional", category: "qualified" },
+            
+            // CADC Positions
+            { name: "Gary Lee", position: "CADC Supervisor", category: "coordinators" },
+            { name: "Sherry Williams", position: "CADC Counselor", category: "coordinators" },
+            { name: "Renee Willoughby", position: "CADC Counselor", category: "coordinators" },
+            
+            // Coordinators & Specialists
+            { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
             { name: "Rae Harris", position: "Community Resources Specialist", category: "coordinators" },
-            { name: "Gianna Johnson", position: "Referral Specialist", category: "coordinators" },
             { name: "Kamila Woodruff", position: "Billing Specialist/Note Reviewer", category: "coordinators" },
+            { name: "Ashley Woolard", position: "Greenville Medical Records", category: "coordinators" },
+            { name: "Shannon Blount", position: "Greenville Medical Records", category: "coordinators" },
+            { name: "Cassandra Hudson", position: "Greenville Site Manager", category: "coordinators" },
+            
+            // Certified Peer Support Specialists
             { name: "Betty Wilkins", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Deshonda Simmons", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Taylor McClean", position: "Certified Peer Support Specialist", category: "peer-support" },
-            { name: "David Logans", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Manaji Keel", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Cory Darden", position: "Certified Peer Support Specialist", category: "peer-support" },
-            { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" }
+            { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Tobias Jarmon", position: "Peer Support Specialist", category: "peer-support" },
+            { name: "Kendall Ham", position: "Peer Support Specialist", category: "peer-support" },
+            { name: "Kendra Dixon", position: "Peer Support Specialist", category: "peer-support" },
+            { name: "Damari Harper", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Daniel Hall", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Irving Hewitt", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Sherie Brewer", position: "Certified Peer Support Specialist", category: "peer-support" }
         ];
 
         // Data storage - structured like billing system
@@ -1016,6 +1071,93 @@ Examples:
             updatedPcp: 50,
             notes: 50
         };
+
+        // ============================================
+        // BACKUP & RESTORE FUNCTIONS - NEW FEATURE!
+        // ============================================
+        
+        function backupAllData() {
+            const backupData = {
+                version: '1.0',
+                backupDate: new Date().toISOString(),
+                employees: employees,
+                weeklyPayrollData: weeklyPayrollData,
+                weeklyNotesData: weeklyNotesData,
+                weeklyFixedPayData: weeklyFixedPayData,
+                currentPaymentMode: currentPaymentMode
+            };
+
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            const fileName = `LifeAbundantly_Payroll_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showAlert(`✅ Backup Complete!\n\nFile: ${fileName}\n\n📱 Save this file to:\n• iCloud Drive\n• Email it to yourself\n• Save to Files app\n\nThen open it on your new iPad and use "Restore Data"!`);
+        }
+
+        function restoreAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    // Validate backup data
+                    if (!backupData.employees || !backupData.version) {
+                        showAlert('❌ Invalid backup file!\n\nPlease select a valid Life Abundantly payroll backup file.');
+                        return;
+                    }
+
+                    // Confirm restore
+                    const backupDate = new Date(backupData.backupDate).toLocaleDateString();
+                    const confirmMsg = `🔄 Restore Backup?\n\nBackup Date: ${backupDate}\nEmployees: ${backupData.employees.length}\nWeeks of Data: ${Object.keys(backupData.weeklyPayrollData).length}\n\n⚠️ This will replace ALL current data!\n\nContinue?`;
+                    
+                    if (confirm(confirmMsg)) {
+                        // Restore all data
+                        employees = backupData.employees;
+                        weeklyPayrollData = backupData.weeklyPayrollData || {};
+                        weeklyNotesData = backupData.weeklyNotesData || {};
+                        weeklyFixedPayData = backupData.weeklyFixedPayData || {};
+                        currentPaymentMode = backupData.currentPaymentMode || 'service';
+
+                        // Save to localStorage
+                        saveData();
+
+                        // Update UI
+                        switchTab(currentPaymentMode);
+                        loadWeekData();
+
+                        showAlert(`✅ Restore Complete!\n\nSuccessfully restored:\n• ${employees.length} employees\n• ${Object.keys(weeklyPayrollData).length} weeks of payroll data\n• All notes and settings\n\n🎉 Your data is now on this device!`);
+                    }
+                } catch (error) {
+                    console.error('Restore error:', error);
+                    showAlert('❌ Restore Failed!\n\nThe backup file appears to be corrupted or invalid.\n\nError: ' + error.message);
+                }
+            };
+            
+            reader.onerror = function() {
+                showAlert('❌ File Read Error!\n\nCould not read the backup file. Please try again.');
+            };
+
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        // ============================================
+        // END BACKUP & RESTORE FUNCTIONS
+        // ============================================
 
         // Auto-save and auto-load functions
         function saveData() {
@@ -1051,43 +1193,74 @@ Examples:
 
         // Reset function for correcting employee data
         function resetEmployeeData() {
-            localStorage.removeItem('lifeAbundantly_payrollSystem');
-            
+            if (!confirm('⚠️ Reset All Employee Data?\n\nThis will:\n• Keep your weekly payroll entries\n• Reset employee list to default\n• Keep all your notes\n\nContinue?')) {
+                return;
+            }
+
             employees = [
+                // Owner/Administrator
                 { name: "Thaddeus Williams", position: "Owner/Administrator", category: "owner" },
+                
+                // Leadership Team
                 { name: "Emily Burnette", position: "Human Resource Director", category: "leadership" },
                 { name: "Holly Jones", position: "Clinical Director", category: "leadership" },
-                { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
+                { name: "Indiya Horton", position: "Nurse Practitioner", category: "leadership" },
+                
+                // LCAS (Licensed Clinical Addiction Specialists)
                 { name: "Alycia Flynn", position: "LCAS", category: "licensed" },
                 { name: "Rashawn Kent", position: "LCAS", category: "licensed" },
-                { name: "Charlene Powell", position: "LCAS", category: "licensed" },
+                { name: "Lentora Duncan", position: "LCAS", category: "licensed" },
+                { name: "Pamela Clarke", position: "LCAS", category: "licensed" },
+                { name: "Sarinia Bishop", position: "LCAS", category: "licensed" },
+                { name: "Joy Chiles", position: "LCAS/Outpatient Therapist", category: "licensed" },
+                
+                // Dual Role Qualified Professionals
                 { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
                 { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+                { name: "Sarinia Bishop", position: "LCAS", category: "licensed" },
+                
+                // Dual Role Qualified Professionals
+                { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+                { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
+                { name: "Joy Chiles", position: "LCAS/Outpatient Therapist", category: "dual-role" },
+                
+                // Qualified Professionals
                 { name: "Bernice Motley", position: "Qualified Professional", category: "qualified" },
-                { name: "Brandon Jones", position: "Client Care Coordinator", category: "coordinators" },
-                { name: "Sherry Williams", position: "Outreach Coordinator", category: "coordinators" },
+                { name: "Quintin Armstrong", position: "Qualified Professional", category: "qualified" },
+                
+                // CADC Positions
+                { name: "Gary Lee", position: "CADC Supervisor", category: "coordinators" },
+                { name: "Sherry Williams", position: "CADC Counselor", category: "coordinators" },
+                { name: "Renee Willoughby", position: "CADC Counselor", category: "coordinators" },
+                
+                // Coordinators & Specialists
+                { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
                 { name: "Rae Harris", position: "Community Resources Specialist", category: "coordinators" },
-                { name: "Gianna Johnson", position: "Referral Specialist", category: "coordinators" },
                 { name: "Kamila Woodruff", position: "Billing Specialist/Note Reviewer", category: "coordinators" },
+                { name: "Ashley Woolard", position: "Greenville Medical Records", category: "coordinators" },
+                { name: "Shannon Blount", position: "Greenville Medical Records", category: "coordinators" },
+                { name: "Cassandra Hudson", position: "Greenville Site Manager", category: "coordinators" },
+                
+                // Certified Peer Support Specialists
                 { name: "Betty Wilkins", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Deshonda Simmons", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Taylor McClean", position: "Certified Peer Support Specialist", category: "peer-support" },
-                { name: "David Logans", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Manaji Keel", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Cory Darden", position: "Certified Peer Support Specialist", category: "peer-support" },
-                { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" }
+                { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Tobias Jarmon", position: "Peer Support Specialist", category: "peer-support" },
+                { name: "Kendall Ham", position: "Peer Support Specialist", category: "peer-support" },
+                { name: "Kendra Dixon", position: "Peer Support Specialist", category: "peer-support" },
+                { name: "Damari Harper", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Daniel Hall", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Irving Hewitt", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Sherie Brewer", position: "Certified Peer Support Specialist", category: "peer-support" }
             ];
             
-            weeklyPayrollData = {};
-            weeklyNotesData = {};
-            weeklyFixedPayData = {};
-            currentPaymentMode = 'service';
-            
-            switchTab('service');
             loadWeekData();
             saveData();
             
-            showAlert('✅ Employee data reset successfully!\n\nThaddeus Williams is now correctly set as Owner/Administrator.');
+            showAlert('✅ Employee data reset successfully!\n\nYour weekly payroll data and notes are preserved.');
         }
 
         // Week navigation functions (like billing system)
@@ -1472,12 +1645,43 @@ Examples:
             }
 
             const newEmployee = { name, position, category };
-            employees.push(newEmployee);
+            
+            // Find the correct position to insert based on category
+            const categoryOrder = ['owner', 'leadership', 'licensed', 'dual-role', 'qualified', 'coordinators', 'peer-support'];
+            const newCategoryIndex = categoryOrder.indexOf(category);
+            
+            let insertIndex = employees.length; // Default to end
+            
+            // Find the last employee in the same category or the first employee in the next category
+            for (let i = 0; i < employees.length; i++) {
+                const empCategoryIndex = categoryOrder.indexOf(employees[i].category);
+                if (empCategoryIndex > newCategoryIndex) {
+                    insertIndex = i;
+                    break;
+                }
+            }
+            
+            // Insert at the correct position
+            employees.splice(insertIndex, 0, newEmployee);
 
             updateTable();
             closeAddEmployeeModal();
             saveData();
-            showAlert(`✅ ${name} added successfully!`);
+            showAlert(`✅ ${name} added successfully!\n\nAdded to ${getCategoryDisplayName(category)} section.`);
+        }
+        
+        // Helper function to get friendly category name
+        function getCategoryDisplayName(category) {
+            const names = {
+                'owner': 'Owner/Administrator',
+                'leadership': 'Leadership Team',
+                'licensed': 'LCAS',
+                'dual-role': 'Dual Role QP',
+                'qualified': 'Qualified Professionals',
+                'coordinators': 'Coordinators/CADC',
+                'peer-support': 'Peer Support'
+            };
+            return names[category] || category;
         }
 
         function editEmployee(index) {
@@ -1687,6 +1891,7 @@ Examples:
             const messageP = document.createElement('p');
             messageP.textContent = message;
             messageP.style.marginBottom = '20px';
+            messageP.style.whiteSpace = 'pre-line';
             
             const okBtn = document.createElement('button');
             okBtn.textContent = 'OK';
@@ -1741,6 +1946,7 @@ Examples:
             loadWeekData();
             
             console.log('Enhanced week-based payroll system initialized with', employees.length, 'employees');
+            console.log('✅ Backup & Restore feature enabled!');
         });
 
         if (document.readyState === 'loading') {
@@ -1757,6 +1963,7 @@ Examples:
             loadWeekData();
             
             console.log('Enhanced week-based payroll system initialized (backup) with', employees.length, 'employees');
+            console.log('✅ Backup & Restore feature enabled!');
         }
     </script>
 </body>
