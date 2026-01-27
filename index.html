@@ -795,7 +795,7 @@
         <div class="summary-section">
             <div class="summary-card">
                 <h4>Total Employees</h4>
-                <div class="summary-value" id="totalEmployees">36</div>
+                <div class="summary-value" id="totalEmployees">46</div>
             </div>
             <div class="summary-card">
                 <h4>Current Week Total</h4>
@@ -998,7 +998,7 @@ Examples:
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script>
-        // Employee data with service-based roles
+        // Employee data - Complete roster of 46 employees
         let employees = [
             // Owner/Administrator
             { name: "Thaddeus Williams", position: "Owner/Administrator", category: "owner" },
@@ -1006,14 +1006,14 @@ Examples:
             // Leadership Team
             { name: "Emily Burnette", position: "Human Resource Director", category: "leadership" },
             { name: "Holly Jones", position: "Clinical Director", category: "leadership" },
-            { name: "Indiya Horton", position: "Nurse Practitioner", category: "leadership" },
+            { name: "Indiya Horton", position: "Medical Director", category: "leadership" },
             
             // LCAS (Licensed Clinical Addiction Specialists)
             { name: "Alycia Flynn", position: "LCAS", category: "licensed" },
             { name: "Rashawn Kent", position: "LCAS", category: "licensed" },
+            { name: "Charlene Powell", position: "LCAS", category: "licensed" },
             { name: "Lentora Duncan", position: "LCAS", category: "licensed" },
             { name: "Pamela Clarke", position: "LCAS", category: "licensed" },
-            { name: "Sarinia Bishop", position: "LCAS", category: "licensed" },
             { name: "Joy Chiles", position: "LCAS/Outpatient Therapist", category: "licensed" },
             
             // Dual Role Qualified Professionals
@@ -1022,25 +1022,30 @@ Examples:
             
             // Qualified Professionals
             { name: "Bernice Motley", position: "Qualified Professional", category: "qualified" },
-            { name: "Quintin Armstrong", position: "Qualified Professional", category: "qualified" },
+            { name: "Quinton Armstrong", position: "Qualified Professional", category: "qualified" },
+            { name: "Michael Mack", position: "Qualified Professional", category: "qualified" },
+            { name: "Danielle Wadsworth", position: "Qualified Professional", category: "qualified" },
             
             // CADC Positions
             { name: "Gary Lee", position: "CADC Supervisor", category: "coordinators" },
-            { name: "Sherry Williams", position: "CADC Counselor", category: "coordinators" },
-            { name: "Renee Willoughby", position: "CADC Counselor", category: "coordinators" },
+            { name: "Glenn Campbell", position: "CADC", category: "coordinators" },
+            { name: "Jair Lee", position: "CADC Counselor", category: "coordinators" },
+            { name: "Renee Willoughby", position: "CADC", category: "coordinators" },
             
             // Coordinators & Specialists
             { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
+            { name: "Sherry Williams", position: "Outreach Coordinator", category: "coordinators" },
             { name: "Rae Harris", position: "Community Resources Specialist", category: "coordinators" },
             { name: "Kamila Woodruff", position: "Billing Specialist/Note Reviewer", category: "coordinators" },
-            { name: "Ashley Woolard", position: "Greenville Medical Records", category: "coordinators" },
-            { name: "Shannon Blount", position: "Greenville Medical Records", category: "coordinators" },
-            { name: "Cassandra Hudson", position: "Greenville Site Manager", category: "coordinators" },
+            { name: "Cassandra Hudson", position: "Site Manager", category: "coordinators" },
+            { name: "Brandon Jones", position: "Client Care Coordinator", category: "coordinators" },
+            { name: "Gianna Johnson", position: "Referral Specialist", category: "coordinators" },
             
             // Certified Peer Support Specialists
             { name: "Betty Wilkins", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Deshonda Simmons", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Taylor McClean", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "David Logans", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Manaji Keel", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Cory Darden", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" },
@@ -1048,9 +1053,14 @@ Examples:
             { name: "Kendall Ham", position: "Peer Support Specialist", category: "peer-support" },
             { name: "Kendra Dixon", position: "Peer Support Specialist", category: "peer-support" },
             { name: "Damari Harper", position: "Certified Peer Support Specialist", category: "peer-support" },
-            { name: "Daniel Hall", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Johnny Harper", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Lauren Lipscomb", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Teknika McCroskey", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Lilian Speight", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Richard Campbell", position: "Certified Peer Support Specialist", category: "peer-support" },
+            { name: "Sherie Brewer", position: "Certified Peer Support Specialist", category: "peer-support" },
             { name: "Irving Hewitt", position: "Certified Peer Support Specialist", category: "peer-support" },
-            { name: "Sherie Brewer", position: "Certified Peer Support Specialist", category: "peer-support" }
+            { name: "Daniel Hall", position: "Certified Peer Support Specialist", category: "peer-support" }
         ];
 
         // Data storage - structured like billing system
@@ -1193,7 +1203,7 @@ Examples:
 
         // Reset function for correcting employee data
         function resetEmployeeData() {
-            if (!confirm('⚠️ Reset All Employee Data?\n\nThis will:\n• Keep your weekly payroll entries\n• Reset employee list to default\n• Keep all your notes\n\nContinue?')) {
+            if (!confirm('⚠️ Reset All Employee Data?\n\nThis will:\n• Keep your weekly payroll entries\n• Reset employee list to default 46 employees\n• Keep all your notes\n\nContinue?')) {
                 return;
             }
 
@@ -1204,47 +1214,46 @@ Examples:
                 // Leadership Team
                 { name: "Emily Burnette", position: "Human Resource Director", category: "leadership" },
                 { name: "Holly Jones", position: "Clinical Director", category: "leadership" },
-                { name: "Indiya Horton", position: "Nurse Practitioner", category: "leadership" },
+                { name: "Indiya Horton", position: "Medical Director", category: "leadership" },
                 
                 // LCAS (Licensed Clinical Addiction Specialists)
                 { name: "Alycia Flynn", position: "LCAS", category: "licensed" },
                 { name: "Rashawn Kent", position: "LCAS", category: "licensed" },
+                { name: "Charlene Powell", position: "LCAS", category: "licensed" },
                 { name: "Lentora Duncan", position: "LCAS", category: "licensed" },
                 { name: "Pamela Clarke", position: "LCAS", category: "licensed" },
-                { name: "Sarinia Bishop", position: "LCAS", category: "licensed" },
                 { name: "Joy Chiles", position: "LCAS/Outpatient Therapist", category: "licensed" },
                 
                 // Dual Role Qualified Professionals
                 { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
                 { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
-                { name: "Sarinia Bishop", position: "LCAS", category: "licensed" },
-                
-                // Dual Role Qualified Professionals
-                { name: "Jessica Eubanks", position: "Qualified Professional (Dual Role)", category: "dual-role" },
-                { name: "Shena McCrosky", position: "Qualified Professional (Dual Role)", category: "dual-role" },
-                { name: "Joy Chiles", position: "LCAS/Outpatient Therapist", category: "dual-role" },
                 
                 // Qualified Professionals
                 { name: "Bernice Motley", position: "Qualified Professional", category: "qualified" },
-                { name: "Quintin Armstrong", position: "Qualified Professional", category: "qualified" },
+                { name: "Quinton Armstrong", position: "Qualified Professional", category: "qualified" },
+                { name: "Michael Mack", position: "Qualified Professional", category: "qualified" },
+                { name: "Danielle Wadsworth", position: "Qualified Professional", category: "qualified" },
                 
                 // CADC Positions
                 { name: "Gary Lee", position: "CADC Supervisor", category: "coordinators" },
-                { name: "Sherry Williams", position: "CADC Counselor", category: "coordinators" },
-                { name: "Renee Willoughby", position: "CADC Counselor", category: "coordinators" },
+                { name: "Glenn Campbell", position: "CADC", category: "coordinators" },
+                { name: "Jair Lee", position: "CADC Counselor", category: "coordinators" },
+                { name: "Renee Willoughby", position: "CADC", category: "coordinators" },
                 
                 // Coordinators & Specialists
                 { name: "Keyla Thomas", position: "Medical Records Specialist", category: "coordinators" },
+                { name: "Sherry Williams", position: "Outreach Coordinator", category: "coordinators" },
                 { name: "Rae Harris", position: "Community Resources Specialist", category: "coordinators" },
                 { name: "Kamila Woodruff", position: "Billing Specialist/Note Reviewer", category: "coordinators" },
-                { name: "Ashley Woolard", position: "Greenville Medical Records", category: "coordinators" },
-                { name: "Shannon Blount", position: "Greenville Medical Records", category: "coordinators" },
-                { name: "Cassandra Hudson", position: "Greenville Site Manager", category: "coordinators" },
+                { name: "Cassandra Hudson", position: "Site Manager", category: "coordinators" },
+                { name: "Brandon Jones", position: "Client Care Coordinator", category: "coordinators" },
+                { name: "Gianna Johnson", position: "Referral Specialist", category: "coordinators" },
                 
                 // Certified Peer Support Specialists
                 { name: "Betty Wilkins", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Deshonda Simmons", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Taylor McClean", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "David Logans", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Manaji Keel", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Cory Darden", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Andre Day", position: "Certified Peer Support Specialist", category: "peer-support" },
@@ -1252,15 +1261,20 @@ Examples:
                 { name: "Kendall Ham", position: "Peer Support Specialist", category: "peer-support" },
                 { name: "Kendra Dixon", position: "Peer Support Specialist", category: "peer-support" },
                 { name: "Damari Harper", position: "Certified Peer Support Specialist", category: "peer-support" },
-                { name: "Daniel Hall", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Johnny Harper", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Lauren Lipscomb", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Teknika McCroskey", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Lilian Speight", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Richard Campbell", position: "Certified Peer Support Specialist", category: "peer-support" },
+                { name: "Sherie Brewer", position: "Certified Peer Support Specialist", category: "peer-support" },
                 { name: "Irving Hewitt", position: "Certified Peer Support Specialist", category: "peer-support" },
-                { name: "Sherie Brewer", position: "Certified Peer Support Specialist", category: "peer-support" }
+                { name: "Daniel Hall", position: "Certified Peer Support Specialist", category: "peer-support" }
             ];
             
             loadWeekData();
             saveData();
             
-            showAlert('✅ Employee data reset successfully!\n\nYour weekly payroll data and notes are preserved.');
+            showAlert('✅ Employee data reset successfully!\n\n46 employees restored to default roster.\n\nYour weekly payroll data and notes are preserved.');
         }
 
         // Week navigation functions (like billing system)
@@ -1343,19 +1357,20 @@ Examples:
         }
 
         function getServiceColumns(category) {
+            // IMPORTANT: Manual payment is available for ALL employees regardless of category
             switch(category) {
                 case 'owner':
                 case 'leadership':
                 case 'coordinators':
                     return ['manual'];
                 case 'licensed':
-                    return ['cca'];
+                    return ['cca', 'manual']; // LCAS can use CCAs + Manual
                 case 'qualified':
-                    return ['pcp', 'updatedPcp'];
+                    return ['pcp', 'updatedPcp', 'manual']; // QP can use PCPs + Manual
                 case 'dual-role':
-                    return ['cca', 'pcp', 'updatedPcp', 'notes'];
+                    return ['cca', 'pcp', 'updatedPcp', 'notes', 'manual']; // Dual role can use all + Manual
                 case 'peer-support':
-                    return ['notes'];
+                    return ['notes', 'manual']; // Peer Support can use Notes + Manual
                 default:
                     return ['manual'];
             }
